@@ -274,3 +274,6 @@ This project is open source and available for personal use. Feel free to customi
 **Designed for students, by students**
 
 Good luck with your internship and hackathon applications! 🚀
+
+# portfolio
+Personal portfolio built with React, Vite, and Tailwind CSS — showcasing my projects, skills, and background as an AIML student.
