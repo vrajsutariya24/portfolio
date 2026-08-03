@@ -20,6 +20,7 @@ function NavBar() {
   const navLinks = [
     { path: '/', label: 'Home' },
     { path: '/projects', label: 'Projects' },
+    { path: '/todos', label: 'Todos' },
     { path: '/contact', label: 'Contact' },
   ]
 
