@@ -121,9 +121,9 @@ function RepoList({ data }) {
 
 // Main Projects Component
 function Projects() {
-  // Get username from URL path parameter (default: Vrajcharusat24)
+  // Get username from URL path parameter (default: vrajsutariya24)
   const { username: paramUsername } = useParams()
-  const username = paramUsername || 'Vrajcharusat24'
+  const username = paramUsername || 'vrajsutariya24'
 
   // useState: data, loading, error
   const [data, setData] = useState([])
@@ -160,7 +160,7 @@ function Projects() {
     <div className="space-y-8">
       <div>
         <h1 className="text-4xl font-bold text-white mb-2">
-          {username === 'Vrajcharusat24' ? 'My' : `${username}'s`} GitHub Repositories
+          {username === 'vrajsutariya24' ? 'My' : `${username}'s`} GitHub Repositories
         </h1>
         <p className="text-slate-400">
           Showing repositories for <span className="font-semibold text-primary-400">@{username}</span>
