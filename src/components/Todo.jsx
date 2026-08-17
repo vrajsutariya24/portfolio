@@ -4,7 +4,7 @@ import './Todo.css';
 /**
  * Todo Component
  * Full-stack todo app with CRUD operations
- * Connects to Express backend on port 5000
+ * Connects to Express backend on port 5001
  */
 
 function Todo() {
@@ -17,7 +17,7 @@ function Todo() {
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
 
-  const API_BASE = 'http://localhost:5000/api';
+  const API_BASE = 'http://localhost:5001/api';
 
   // Fetch all todos on mount
   useEffect(() => {
