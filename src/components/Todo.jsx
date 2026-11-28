@@ -1,319 +1,189 @@
-import { useState, useEffect } from 'react';
-import './Todo.css';
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { getTasks, createTask, updateTask, deleteTask, authenticate, logout } from '../api'
+import './Todo.css'
 
 /**
- * Todo Component
- * Full-stack todo app with CRUD operations + Authentication
- * Connects to Express backend on port 3000
+ * Todo Component (Practical 8)
+ * Tasks app using centralized API client
  */
 
 function Todo() {
-  // Authentication state
-  const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem('token'));
-  const [authMode, setAuthMode] = useState('login'); // 'login' or 'register'
-  const [authEmail, setAuthEmail] = useState('');
-  const [authPassword, setAuthPassword] = useState('');
-  const [authLoading, setAuthLoading] = useState(false);
-  const [authError, setAuthError] = useState('');
+  const navigate = useNavigate()
+  const token = localStorage.getItem('token')
 
-  // Todo state
-  const [todos, setTodos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [editingId, setEditingId] = useState(null);
-  const [editTitle, setEditTitle] = useState('');
-  const [editDescription, setEditDescription] = useState('');
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiMessage, setAiMessage] = useState('');
+  // Task state
+  const [tasks, setTasks] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [priority, setPriority] = useState('medium')
+  const [editingId, setEditingId] = useState(null)
+  const [editTitle, setEditTitle] = useState('')
+  const [editDescription, setEditDescription] = useState('')
+  const [editPriority, setEditPriority] = useState('medium')
+  const [operationLoading, setOperationLoading] = useState(null)
+  const [deleteConfirmId, setDeleteConfirmId] = useState(null)
 
-  const API_BASE = 'http://localhost:3000/api'; // Backend API
-  const MONGODB_API_BASE = 'http://localhost:3000/api'; // Backend API for AI features
+  // Auth state for login/register
+  const [authMode, setAuthMode] = useState('login')
+  const [authEmail, setAuthEmail] = useState('')
+  const [authPassword, setAuthPassword] = useState('')
+  const [authPassword2, setAuthPassword2] = useState('')
+  const [authLoading, setAuthLoading] = useState(false)
+  const [authError, setAuthError] = useState('')
 
-  // Fetch all todos on mount
+  // Check auth and fetch tasks on mount
   useEffect(() => {
-    if (isAuthenticated) {
-      fetchTodos();
+    if (!token) {
+      setLoading(false)
+      return
     }
-  }, [isAuthenticated]);
+    fetchTasks()
+  }, [token])
 
-  // ============ AUTHENTICATION FUNCTIONS ============
+  // Fetch all tasks
+  const fetchTasks = async () => {
+    try {
+      setLoading(true)
+      setError(null)
+      const data = await getTasks()
+      setTasks(data)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
 
-  // Handle login/register
+  // Handle auth
   const handleAuth = async (e) => {
-    e.preventDefault();
-    
+    e.preventDefault()
     if (!authEmail || !authPassword) {
-      setAuthError('Email and password required');
-      return;
+      setAuthError('Email and password required')
+      return
+    }
+    if (authMode === 'register') {
+      if (authPassword !== authPassword2) {
+        setAuthError('Passwords do not match')
+        return
+      }
+      if (authPassword.length < 6) {
+        setAuthError('Password must be at least 6 characters')
+        return
+      }
     }
 
     try {
-      setAuthLoading(true);
-      setAuthError('');
-
-      const endpoint = authMode === 'login' ? 'auth/login' : 'auth/register';
-      const response = await fetch(`${API_BASE}/${endpoint}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: authEmail,
-          password: authPassword
-        })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || `${authMode} failed`);
-      }
-
-      // Store token
-      localStorage.setItem('token', data.token);
-      setIsAuthenticated(true);
-      setAuthEmail('');
-      setAuthPassword('');
-      setAuthError('');
+      setAuthLoading(true)
+      setAuthError('')
+      await authenticate(authEmail, authPassword, authMode === 'register')
+      setAuthEmail('')
+      setAuthPassword('')
+      setAuthPassword2('')
+      fetchTasks()
     } catch (err) {
-      setAuthError(err.message);
+      setAuthError(err.message)
     } finally {
-      setAuthLoading(false);
+      setAuthLoading(false)
     }
-  };
+  }
 
   // Handle logout
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    setIsAuthenticated(false);
-    setTodos([]);
-    setTitle('');
-    setDescription('');
-    setError('');
-  };
+    logout()
+    setTasks([])
+    setTitle('')
+    setDescription('')
+    setPriority('medium')
+  }
 
-  // ============ TODO FUNCTIONS ============
-
-  // Fetch todos from backend
-  const fetchTodos = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const token = localStorage.getItem('token');
-      
-      const response = await fetch(`${API_BASE}/tasks`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      
-      if (!response.ok) throw new Error('Failed to fetch todos');
-      
-      const data = await response.json();
-      setTodos(data.data || []);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Create new todo
-  const handleAddTodo = async (e) => {
-    e.preventDefault();
-    
+  // Create task
+  const handleAddTask = async (e) => {
+    e.preventDefault()
     if (!title.trim()) {
-      setError('Title is required');
-      return;
+      setError('Title is required')
+      return
     }
 
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${API_BASE}/tasks`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          title: title.trim(),
-          description: description.trim(),
-          completed: false
-        })
-      });
-
-      if (!response.ok) throw new Error('Failed to create todo');
-
-      const data = await response.json();
-      setTodos([...todos, data.data]);
-      setTitle('');
-      setDescription('');
-      setError(null);
+      setOperationLoading('create')
+      setError(null)
+      const newTask = await createTask(title, description, priority)
+      setTasks([newTask, ...tasks])
+      setTitle('')
+      setDescription('')
+      setPriority('medium')
     } catch (err) {
-      setError(err.message);
+      setError(err.message)
+    } finally {
+      setOperationLoading(null)
     }
-  };
+  }
 
-  // Delete todo
-  const handleDeleteTodo = async (id) => {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${API_BASE}/tasks/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (!response.ok) throw new Error('Failed to delete todo');
-
-      setTodos(todos.filter(t => t._id !== id));
-      setError(null);
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-
-  // Toggle todo completion
-  const handleToggleTodo = async (id) => {
-    const todo = todos.find(t => t._id === id);
-    
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${API_BASE}/tasks/${id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          completed: !todo.completed
-        })
-      });
-
-      if (!response.ok) throw new Error('Failed to update todo');
-
-      const data = await response.json();
-      setTodos(todos.map(t => t._id === id ? data.data : t));
-      setError(null);
-    } catch (err) {
-      setError(err.message);
-    }
-  };
-
-  // Start editing
-  const handleStartEdit = (todo) => {
-    setEditingId(todo._id);
-    setEditTitle(todo.title);
-    setEditDescription(todo.description);
-  };
-
-  // Update todo
-  const handleUpdateTodo = async (id) => {
+  // Update task
+  const handleUpdateTask = async (taskId) => {
     if (!editTitle.trim()) {
-      setError('Title is required');
-      return;
+      setError('Title is required')
+      return
     }
 
     try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${API_BASE}/tasks/${id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          title: editTitle.trim(),
-          description: editDescription.trim()
-        })
-      });
-
-      if (!response.ok) throw new Error('Failed to update todo');
-
-      const data = await response.json();
-      setTodos(todos.map(t => t._id === id ? data.data : t));
-      setEditingId(null);
-      setEditTitle('');
-      setEditDescription('');
-      setError(null);
+      setOperationLoading(`edit-${taskId}`)
+      setError(null)
+      const updated = await updateTask(taskId, {
+        title: editTitle,
+        description: editDescription,
+        priority: editPriority,
+      })
+      setTasks(tasks.map(t => t._id === taskId ? updated : t))
+      setEditingId(null)
     } catch (err) {
-      setError(err.message);
-    }
-  };
-
-  // Cancel editing
-  const handleCancelEdit = () => {
-    setEditingId(null);
-    setEditTitle('');
-    setEditDescription('');
-  };
-
-  // Generate description using AI (Practical 13)
-  const handleGenerateDescription = async () => {
-    if (!title.trim()) {
-      setError('Please enter a task title first');
-      return;
-    }
-
-    try {
-      setAiLoading(true);
-      setAiMessage('🤖 Generating with AI...');
-
-      // Get token from localStorage (if available)
-      const token = localStorage.getItem('token');
-      
-      const response = await fetch(`${MONGODB_API_BASE}/ai/generate-description`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          title: title.trim()
-        })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        // Graceful degradation: app continues even if AI fails
-        setAiMessage('⚠️ AI currently unavailable. Please write your own description.');
-        setError(null);
-        return;
-      }
-
-      if (data.success && data.description) {
-        setDescription(data.description);
-        setAiMessage('✅ Description generated! Feel free to edit it.');
-        setTimeout(() => setAiMessage(''), 3000);
-      } else if (data.fallback) {
-        // Graceful fallback
-        setAiMessage(`ℹ️ ${data.message}`);
-        setTimeout(() => setAiMessage(''), 3000);
-      }
-    } catch (err) {
-      console.error('AI Error:', err);
-      // Graceful degradation - app still works
-      setAiMessage('⚠️ Could not reach AI service. Continue manually.');
-      setTimeout(() => setAiMessage(''), 3000);
+      setError(err.message)
     } finally {
-      setAiLoading(false);
+      setOperationLoading(null)
     }
-  };
+  }
 
-  // ============ RENDER ============
+  // Delete task
+  const handleDeleteTask = async (taskId) => {
+    try {
+      setOperationLoading(`delete-${taskId}`)
+      setError(null)
+      await deleteTask(taskId)
+      setTasks(tasks.filter(t => t._id !== taskId))
+      setDeleteConfirmId(null)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setOperationLoading(null)
+    }
+  }
 
-  // Show login/register form if not authenticated
-  if (!isAuthenticated) {
+  // Toggle completion
+  const handleToggleTask = async (taskId, task) => {
+    try {
+      setOperationLoading(`toggle-${taskId}`)
+      setError(null)
+      const updated = await updateTask(taskId, { completed: !task.completed })
+      setTasks(tasks.map(t => t._id === taskId ? updated : t))
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setOperationLoading(null)
+    }
+  }
+
+  // Show login form if not authenticated
+  if (!token) {
     return (
       <div className="todo-container">
         <div className="todo-header">
-          <h1>🔐 Welcome</h1>
-          <p className="todo-subtitle">Login or register to manage your tasks</p>
+          <h1>🔐 Login or Register</h1>
+          <p className="todo-subtitle">Access your tasks</p>
         </div>
 
-        {/* Auth Error */}
         {authError && (
           <div className="error-message">
             ⚠️ {authError}
@@ -321,7 +191,6 @@ function Todo() {
           </div>
         )}
 
-        {/* Auth Form */}
         <form onSubmit={handleAuth} className="todo-form" style={{ maxWidth: '400px', margin: '0 auto' }}>
           <div className="form-group">
             <input
@@ -338,6 +207,15 @@ function Todo() {
               onChange={(e) => setAuthPassword(e.target.value)}
               className="input-title"
             />
+            {authMode === 'register' && (
+              <input
+                type="password"
+                placeholder="Confirm password"
+                value={authPassword2}
+                onChange={(e) => setAuthPassword2(e.target.value)}
+                className="input-title"
+              />
+            )}
           </div>
 
           <button type="submit" className="btn btn-add" disabled={authLoading}>
@@ -347,8 +225,8 @@ function Todo() {
           <button
             type="button"
             onClick={() => {
-              setAuthMode(authMode === 'login' ? 'register' : 'login');
-              setAuthError('');
+              setAuthMode(authMode === 'login' ? 'register' : 'login')
+              setAuthError('')
             }}
             className="btn"
             style={{
@@ -363,14 +241,14 @@ function Todo() {
           </button>
         </form>
       </div>
-    );
+    )
   }
 
-  // Show todos if authenticated
+  // Show tasks if authenticated
   return (
     <div className="todo-container">
       <div className="todo-header">
-        <h1>📝 My Todos</h1>
+        <h1>📝 My Tasks</h1>
         <p className="todo-subtitle">Stay organized and productive</p>
         <button 
           onClick={handleLogout}
@@ -388,7 +266,6 @@ function Todo() {
         </button>
       </div>
 
-      {/* Error message */}
       {error && (
         <div className="error-message">
           ⚠️ {error}
@@ -396,8 +273,8 @@ function Todo() {
         </div>
       )}
 
-      {/* Add Todo Form */}
-      <form onSubmit={handleAddTodo} className="todo-form">
+      {/* Add Task Form */}
+      <form onSubmit={handleAddTask} className="todo-form">
         <div className="form-group">
           <input
             type="text"
@@ -406,22 +283,6 @@ function Todo() {
             onChange={(e) => setTitle(e.target.value)}
             className="input-title"
           />
-          <div className="ai-button-container">
-            <button 
-              type="button"
-              onClick={handleGenerateDescription}
-              disabled={aiLoading || !title.trim()}
-              className="btn btn-ai"
-              title="Generate description with AI (Practical 13)"
-            >
-              {aiLoading ? '⏳ Generating...' : '🤖 AI Generate'}
-            </button>
-          </div>
-          {aiMessage && (
-            <div className="ai-message">
-              {aiMessage}
-            </div>
-          )}
           <textarea
             placeholder="Add description (optional)"
             value={description}
@@ -429,23 +290,36 @@ function Todo() {
             className="input-description"
             rows="2"
           />
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '0.5rem' }}>
+            <label style={{ color: '#a1a5aa' }}>Priority:</label>
+            <select
+              value={priority}
+              onChange={(e) => setPriority(e.target.value)}
+              className="input-title"
+              style={{ flex: 1 }}
+            >
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
         </div>
-        <button type="submit" className="btn btn-add">
-          ➕ Add Todo
+        <button type="submit" className="btn btn-add" disabled={operationLoading === 'create'}>
+          {operationLoading === 'create' ? '⏳ Adding...' : '➕ Add Task'}
         </button>
       </form>
 
       {/* Loading state */}
-      {loading && <div className="loading">⏳ Loading todos...</div>}
+      {loading && <div className="loading">⏳ Loading tasks...</div>}
 
-      {/* Todos List */}
-      {!loading && todos.length > 0 && (
+      {/* Tasks List */}
+      {!loading && tasks.length > 0 && (
         <div className="todos-list">
-          <h2 className="todos-count">Tasks: {todos.length}</h2>
+          <h2 className="todos-count">Tasks: {tasks.length}</h2>
           
-          {todos.map((todo) => (
-            <div key={todo._id} className={`todo-item ${todo.completed ? 'completed' : ''}`}>
-              {editingId === todo.id ? (
+          {tasks.map((task) => (
+            <div key={task._id} className={`todo-item ${task.completed ? 'completed' : ''}`}>
+              {editingId === task._id ? (
                 // Edit mode
                 <div className="todo-edit">
                   <input
@@ -460,15 +334,51 @@ function Todo() {
                     className="edit-textarea"
                     rows="2"
                   />
+                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginTop: '0.5rem' }}>
+                    <label style={{ color: '#a1a5aa' }}>Priority:</label>
+                    <select
+                      value={editPriority}
+                      onChange={(e) => setEditPriority(e.target.value)}
+                      className="edit-input"
+                      style={{ flex: 1 }}
+                    >
+                      <option value="low">Low</option>
+                      <option value="medium">Medium</option>
+                      <option value="high">High</option>
+                    </select>
+                  </div>
                   <div className="edit-buttons">
                     <button 
-                      onClick={() => handleUpdateTodo(todo._id)} 
+                      onClick={() => handleUpdateTask(task._id)} 
                       className="btn btn-save"
+                      disabled={operationLoading === `edit-${task._id}`}
                     >
-                      ✓ Save
+                      {operationLoading === `edit-${task._id}` ? '⏳ Saving...' : '✓ Save'}
                     </button>
                     <button 
-                      onClick={handleCancelEdit} 
+                      onClick={() => setEditingId(null)} 
+                      className="btn btn-cancel"
+                    >
+                      ✕ Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : deleteConfirmId === task._id ? (
+                // Delete confirmation
+                <div style={{ padding: '1rem', background: 'rgba(220, 38, 38, 0.1)', borderRadius: '0.5rem' }}>
+                  <p style={{ color: '#fca5a5', marginBottom: '1rem' }}>
+                    Delete "{task.title}"? This cannot be undone.
+                  </p>
+                  <div className="edit-buttons">
+                    <button 
+                      onClick={() => handleDeleteTask(task._id)} 
+                      className="btn btn-delete"
+                      disabled={operationLoading === `delete-${task._id}`}
+                    >
+                      {operationLoading === `delete-${task._id}` ? '⏳ Deleting...' : '🗑️ Delete'}
+                    </button>
+                    <button 
+                      onClick={() => setDeleteConfirmId(null)} 
                       className="btn btn-cancel"
                     >
                       ✕ Cancel
@@ -481,32 +391,37 @@ function Todo() {
                   <div className="todo-checkbox">
                     <input
                       type="checkbox"
-                      checked={todo.completed}
-                      onChange={() => handleToggleTodo(todo.id)}
+                      checked={task.completed}
+                      onChange={() => handleToggleTask(task._id, task)}
                       className="checkbox"
                     />
                   </div>
                   
                   <div className="todo-info">
-                    <h3 className="todo-title">{todo.title}</h3>
-                    {todo.description && (
-                      <p className="todo-description">{todo.description}</p>
+                    <h3 className="todo-title">{task.title}</h3>
+                    {task.description && (
+                      <p className="todo-description">{task.description}</p>
                     )}
                     <span className="todo-date">
-                      📅 {new Date(todo.createdAt).toLocaleDateString()}
+                      📅 {new Date(task.createdAt).toLocaleDateString()} • Priority: <strong>{task.priority || 'medium'}</strong>
                     </span>
                   </div>
 
                   <div className="todo-actions">
                     <button 
-                      onClick={() => handleStartEdit(todo)} 
+                      onClick={() => {
+                        setEditingId(task._id)
+                        setEditTitle(task.title)
+                        setEditDescription(task.description)
+                        setEditPriority(task.priority || 'medium')
+                      }}
                       className="btn btn-edit"
                       title="Edit"
                     >
                       ✏️ Edit
                     </button>
                     <button 
-                      onClick={() => handleDeleteTodo(todo._id)} 
+                      onClick={() => setDeleteConfirmId(task._id)}
                       className="btn btn-delete"
                       title="Delete"
                     >
@@ -521,15 +436,15 @@ function Todo() {
       )}
 
       {/* Empty state */}
-      {!loading && todos.length === 0 && (
+      {!loading && tasks.length === 0 && (
         <div className="empty-state">
           <div className="empty-icon">📭</div>
-          <h2>No todos yet</h2>
-          <p>Add your first todo to get started!</p>
+          <h2>No tasks yet</h2>
+          <p>Add your first task to get started!</p>
         </div>
       )}
     </div>
-  );
+  )
 }
 
-export default Todo;
+export default Todo
