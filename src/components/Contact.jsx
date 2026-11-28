@@ -33,7 +33,7 @@ function Contact() {
     return errors
   }
 
-  // Handle submit - open mailto with prefilled values
+  // Handle submit - open Gmail with prefilled values
   const handleSubmit = (e) => {
     e.preventDefault()
     
@@ -42,12 +42,15 @@ function Contact() {
     
     if (Object.keys(errors).length > 0) return
 
-    // Build mailto link with subject and body
-    const mailtoLink = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\n\n${message}`
-    )}`
+    // Build Gmail compose URL with prefilled subject and body
+    const subject = encodeURIComponent(subject)
+    const body = encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\nSubject: ${subject}\n\n${message}`
+    )
     
-    window.location.href = mailtoLink
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}&su=${subject}&body=${body}`
+    
+    window.open(gmailUrl, '_blank', 'noopener,noreferrer')
     
     // Show success state
     setSubmitted(true)
@@ -147,7 +150,9 @@ function Contact() {
         {/* Quick Actions Row */}
         <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center flex-wrap">
           <a
-            href={`mailto:${EMAIL}`}
+            href="https://mail.google.com/mail/?view=cm&fs=1&to=vrajsutariya2402@gmail.com"
+            target="_blank"
+            rel="noopener noreferrer"
             aria-label="Send email"
             className="btn-primary inline-flex items-center justify-center gap-2 whitespace-nowrap no-underline"
           >
@@ -355,7 +360,7 @@ function Contact() {
                 Icon: Mail,
                 label: 'Email',
                 value: 'vrajsutariya2402@gmail.com',
-                href: `mailto:${EMAIL}`,
+                href: 'https://mail.google.com/mail/?view=cm&fs=1&to=vrajsutariya2402@gmail.com',
               },
               {
                 Icon: Clock,
@@ -385,8 +390,8 @@ function Contact() {
                     {href ? (
                       <a
                         href={href}
-                        target={href.startsWith('http') ? '_blank' : undefined}
-                        rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         aria-label={label}
                         className="text-slate-400 hover:text-accent-400 transition-colors text-sm break-all"
                       >

@@ -29,7 +29,7 @@ function NavBar() {
 
   const socialLinks = [
     { icon: '🐙', href: 'https://github.com/vrajsutariya24', label: 'GitHub' },
-    { icon: '✉️', href: 'mailto:vrajsutariya2402@gmail.com', label: 'Email' },
+    { icon: '✉️', href: 'https://mail.google.com/mail/?view=cm&fs=1&to=vrajsutariya2402@gmail.com', label: 'Email' },
   ]
 
   return (

@@ -51,7 +51,7 @@ function Header({ name, themeColor }) {
 
   const socialIcons = [
     { Icon: Github, href: 'https://github.com/vrajsutariya24', label: 'GitHub Profile' },
-    { Icon: Mail, href: 'mailto:vrajsutariya2402@gmail.com', label: 'Email' },
+    { Icon: Mail, href: 'https://mail.google.com/mail/?view=cm&fs=1&to=vrajsutariya2402@gmail.com', label: 'Email' },
   ]
 
   return (
@@ -141,8 +141,8 @@ function Header({ name, themeColor }) {
                   <motion.a
                     key={label}
                     href={href}
-                    target={href.startsWith('http') ? '_blank' : undefined}
-                    rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     aria-label={label}
                     title={label}
                     whileHover={{ scale: 1.2, y: -3 }}

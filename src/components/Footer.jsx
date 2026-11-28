@@ -13,7 +13,7 @@ function Footer({ name }) {
 
   const socialLinks = [
     { Icon: Github, href: 'https://github.com/vrajsutariya24', label: 'GitHub Profile' },
-    { Icon: Mail, href: 'mailto:vrajsutariya2402@gmail.com', label: 'Email' },
+    { Icon: Mail, href: 'https://mail.google.com/mail/?view=cm&fs=1&to=vrajsutariya2402@gmail.com', label: 'Email' },
   ]
 
   return (
