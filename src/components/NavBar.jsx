@@ -29,7 +29,6 @@ function NavBar() {
 
   const socialLinks = [
     { icon: '🐙', href: 'https://github.com/vrajsutariya24', label: 'GitHub' },
-    { icon: '💼', href: 'https://linkedin.com/in/vrajsutariya', label: 'LinkedIn' },
     { icon: '✉️', href: 'mailto:vrajsutariya2402@gmail.com', label: 'Email' },
   ]
 
@@ -87,10 +86,11 @@ function NavBar() {
               <motion.a
                 key={link.label}
                 href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={link.href.startsWith('http') ? '_blank' : undefined}
+                rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                 whileHover={{ scale: 1.15 }}
                 whileTap={{ scale: 0.95 }}
+                aria-label={link.label}
                 title={link.label}
                 className="text-slate-400 hover:text-accent-400 transition-colors text-lg"
               >
@@ -143,8 +143,9 @@ function NavBar() {
                 <a
                   key={link.label}
                   href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={link.href.startsWith('http') ? '_blank' : undefined}
+                  rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  aria-label={link.label}
                   title={link.label}
                   className="text-slate-400 hover:text-accent-400 transition-colors text-lg"
                 >

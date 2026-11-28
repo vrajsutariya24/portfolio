@@ -255,17 +255,18 @@ function Contact() {
               variants={itemVariants}
               className="glass-card p-6 text-center border-t border-white/10 pt-6"
             >
-              <p className="text-sm text-slate-400 mb-4">Or connect with me on</p>
+              <p className="text-sm text-slate-400 mb-4">Or reach me on</p>
               <div className="flex justify-center gap-3">
                 {[
                   { emoji: '🐙', href: 'https://github.com/vrajsutariya24', label: 'GitHub Profile' },
-                  { emoji: '📂', href: 'https://github.com/vrajsutariya24?tab=repositories', label: 'My Repositories' },
+                  { emoji: '✉️', href: 'mailto:vrajsutariya2402@gmail.com', label: 'Email' },
                 ].map(({ emoji, href, label }, idx) => (
                   <motion.a
                     key={idx}
                     href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    target={href.startsWith('http') ? '_blank' : undefined}
+                    rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    aria-label={label}
                     title={label}
                     whileHover={{ scale: 1.2 }}
                     whileTap={{ scale: 0.9 }}

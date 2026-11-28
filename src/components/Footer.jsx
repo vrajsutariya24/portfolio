@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Github, Linkedin, Mail, Heart } from 'lucide-react'
+import { Github, Mail, Heart } from 'lucide-react'
 
 /**
  * Footer Component - Premium Minimal Design
@@ -13,7 +13,6 @@ function Footer({ name }) {
 
   const socialLinks = [
     { Icon: Github, href: 'https://github.com/vrajsutariya24', label: 'GitHub Profile' },
-    { Icon: Linkedin, href: 'https://linkedin.com/in/vrajsutariya', label: 'LinkedIn' },
     { Icon: Mail, href: 'mailto:vrajsutariya2402@gmail.com', label: 'Email' },
   ]
 
@@ -62,8 +61,9 @@ function Footer({ name }) {
               <motion.a
                 key={label}
                 href={href}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={href.startsWith('http') ? '_blank' : undefined}
+                rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                aria-label={label}
                 title={label}
                 whileHover={{ scale: 1.2, y: -3 }}
                 whileTap={{ scale: 0.9 }}
