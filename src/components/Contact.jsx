@@ -1,157 +1,284 @@
 import { useState } from 'react'
+import { motion } from 'framer-motion'
+import { Mail, Phone, MapPin, Send } from 'lucide-react'
 
 /**
- * Contact Component (Route: "/contact")
- * Controlled form with useState
- * 
- * Features:
- * - useState #2: Manage form input (name)
- * - Controlled input updates in real-time
- * - Displays user input as they type
+ * Contact Component - Premium Form Design
+ * Controlled form with live character counter and social links
  */
 function Contact() {
-  // useState #2: Form input state
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
+  const [showTooltip, setShowTooltip] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+
+  const maxChars = 500
+  const charCount = message.length
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    alert(`Message sent!\nName: ${name}\nEmail: ${email}\nMessage: ${message}`)
-    // Reset form
-    setName('')
-    setEmail('')
-    setMessage('')
+    if (!name.trim() || !email.trim() || !message.trim()) return
+
+    // Simulate sending
+    setSubmitted(true)
+    setTimeout(() => {
+      setName('')
+      setEmail('')
+      setMessage('')
+      setSubmitted(false)
+    }, 2000)
+  }
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.1, delayChildren: 0.1 },
+    },
+  }
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.5 },
+    },
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-4xl font-bold text-white mb-2">Get In Touch</h1>
-        <p className="text-slate-400">Feel free to reach out for collaborations or opportunities</p>
-      </div>
+    <div className="py-12">
+      <motion.div
+        className="space-y-12"
+        variants={containerVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+      >
+        {/* Header */}
+        <motion.div variants={itemVariants} className="text-center space-y-3 md:space-y-4">
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold gradient-text-lg">
+            Get In Touch
+          </h1>
+          <p className="text-base md:text-lg text-slate-400 max-w-2xl mx-auto px-4 md:px-0">
+            Have a project in mind? Let's collaborate and create something amazing together.
+          </p>
+        </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Contact Form */}
-        <div className="bg-slate-900/80 backdrop-blur-sm border border-slate-800 rounded-xl p-6">
-          <h2 className="text-2xl font-bold text-white mb-6">Send a Message</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
+          {/* Contact Form */}
+          <motion.div
+            variants={itemVariants}
+            className="lg:col-span-2 glass-card p-6 md:p-8 space-y-6"
+          >
+            <h2 className="text-2xl font-heading font-bold text-white">Send a Message</h2>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Name Input (Controlled) */}
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium text-slate-300 mb-2">
-                Your Name
-              </label>
-              <input
-                type="text"
-                id="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Enter your name"
-                required
-                className="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
-              />
-              {/* Real-time display */}
-              {name && (
-                <p className="mt-2 text-sm text-primary-400">
-                  Hello, <span className="font-semibold">{name}</span>! 👋
-                </p>
-              )}
-            </div>
+            {submitted ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="py-12 text-center"
+              >
+                <motion.div
+                  animate={{ scale: [1, 1.2, 1] }}
+                  transition={{ duration: 0.6 }}
+                  className="text-5xl mb-4"
+                >
+                  ✓
+                </motion.div>
+                <h3 className="text-2xl font-bold text-white mb-2">Message Sent!</h3>
+                <p className="text-slate-400">Thanks for reaching out. I'll get back to you soon.</p>
+              </motion.div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-5">
+                {/* Name Input */}
+                <motion.div variants={itemVariants} className="space-y-2">
+                  <label htmlFor="name" className="block text-sm font-medium text-slate-300">
+                    Your Name
+                  </label>
+                  <motion.input
+                    type="text"
+                    id="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="John Doe"
+                    required
+                    whileFocus={{ scale: 1.01 }}
+                    className="w-full px-3 md:px-4 py-2 md:py-3 glass-card-sm border border-white/10 rounded-lg text-white placeholder-slate-500 focus-visible:border-accent-400 transition-colors focus-visible:shadow-glow text-sm md:text-base"
+                  />
+                </motion.div>
 
-            {/* Email Input (Controlled) */}
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-slate-300 mb-2">
-                Your Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="your.email@example.com"
-                required
-                className="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
-              />
-            </div>
+                {/* Email Input */}
+                <motion.div variants={itemVariants} className="space-y-2">
+                  <label htmlFor="email" className="block text-sm font-medium text-slate-300">
+                    Your Email
+                  </label>
+                  <motion.input
+                    type="email"
+                    id="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="john@example.com"
+                    required
+                    whileFocus={{ scale: 1.01 }}
+                    className="w-full px-3 md:px-4 py-2 md:py-3 glass-card-sm border border-white/10 rounded-lg text-white placeholder-slate-500 focus-visible:border-accent-400 transition-colors focus-visible:shadow-glow text-sm md:text-base"
+                  />
+                </motion.div>
 
-            {/* Message Input (Controlled) */}
-            <div>
-              <label htmlFor="message" className="block text-sm font-medium text-slate-300 mb-2">
-                Message
-              </label>
-              <textarea
-                id="message"
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Your message here..."
-                rows={4}
-                required
-                className="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all resize-none"
-              />
-              {/* Character count display */}
-              <p className="mt-2 text-sm text-slate-500">
-                Characters: {message.length}
-              </p>
-            </div>
+                {/* Message Input */}
+                <motion.div variants={itemVariants} className="space-y-2 relative">
+                  <div className="flex justify-between items-center">
+                    <label htmlFor="message" className="block text-sm font-medium text-slate-300">
+                      Message
+                    </label>
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onMouseEnter={() => setShowTooltip(true)}
+                        onMouseLeave={() => setShowTooltip(false)}
+                        className="text-xs text-slate-500 hover:text-slate-400 cursor-help"
+                      >
+                        Max {maxChars} chars
+                      </button>
+                      {showTooltip && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -5 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="absolute bottom-full right-0 mb-2 px-3 py-1 glass-card-sm text-xs text-slate-300 rounded whitespace-nowrap z-10"
+                        >
+                          Keep it concise and clear
+                        </motion.div>
+                      )}
+                    </div>
+                  </div>
+                  <motion.textarea
+                    id="message"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value.slice(0, maxChars))}
+                    placeholder="Tell me about your project..."
+                    rows={4}
+                    required
+                    whileFocus={{ scale: 1.01 }}
+                    className="w-full px-3 md:px-4 py-2 md:py-3 glass-card-sm border border-white/10 rounded-lg text-white placeholder-slate-500 focus-visible:border-accent-400 transition-colors focus-visible:shadow-glow resize-none text-sm md:text-base"
+                  />
+                  
+                  {/* Character counter */}
+                  <div className="flex justify-between items-center pt-2">
+                    <p className={`text-xs transition-colors ${
+                      charCount > maxChars * 0.8 
+                        ? 'text-accent-400' 
+                        : 'text-slate-500'
+                    }`}>
+                      Characters: {charCount} / {maxChars}
+                    </p>
+                    <motion.div
+                      className="h-1.5 w-24 bg-slate-700 rounded-full overflow-hidden"
+                    >
+                      <motion.div
+                        className="h-full bg-gradient-to-r from-accent-400 to-secondary-500"
+                        animate={{ width: `${(charCount / maxChars) * 100}%` }}
+                        transition={{ duration: 0.3 }}
+                      />
+                    </motion.div>
+                  </div>
+                </motion.div>
 
-            {/* Submit Button */}
-            <button
-              type="submit"
-              className="w-full px-6 py-3 bg-gradient-to-r from-primary-500 to-primary-600 text-white font-medium rounded-lg hover:from-primary-600 hover:to-primary-700 transition-all duration-200 hover:shadow-lg hover:shadow-primary-500/25 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-slate-950"
+                {/* Submit Button */}
+                <motion.button
+                  type="submit"
+                  disabled={!name.trim() || !email.trim() || !message.trim()}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="btn-primary w-full inline-flex items-center justify-center gap-2 group disabled:opacity-50"
+                >
+                  Send Message
+                  <Send className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </motion.button>
+              </form>
+            )}
+          </motion.div>
+
+          {/* Contact Info */}
+          <motion.div variants={itemVariants} className="space-y-6">
+            {[
+              {
+                Icon: Mail,
+                label: 'Email',
+                value: 'vrajsutariya2402@gmail.com',
+                href: 'mailto:vrajsutariya2402@gmail.com',
+              },
+              {
+                Icon: Phone,
+                label: 'Phone',
+                value: '+91 (Your Number)',
+                href: 'tel:',
+              },
+              {
+                Icon: MapPin,
+                label: 'Location',
+                value: 'Gujarat, India',
+                href: null,
+              },
+            ].map(({ Icon, label, value, href }) => (
+              <motion.div
+                key={label}
+                variants={itemVariants}
+                className="glass-card p-6 border-l-4 border-accent-400/50 hover:border-accent-400 transition-colors group"
+                whileHover={{ x: 4 }}
+              >
+                <div className="flex items-start gap-4">
+                  <div className="p-3 glass-card-sm rounded-lg group-hover:text-accent-400 transition-colors text-secondary-400">
+                    <Icon className="w-6 h-6" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-white mb-1">{label}</h3>
+                    {href ? (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-slate-400 hover:text-accent-400 transition-colors text-sm break-all"
+                      >
+                        {value}
+                      </a>
+                    ) : (
+                      <p className="text-slate-400 text-sm">{value}</p>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+
+            {/* Social CTA */}
+            <motion.div
+              variants={itemVariants}
+              className="glass-card p-6 text-center border-t border-white/10 pt-6"
             >
-              Send Message
-            </button>
-          </form>
+              <p className="text-sm text-slate-400 mb-4">Or connect with me on</p>
+              <div className="flex justify-center gap-3">
+                {[
+                  { emoji: '🐙', href: 'https://github.com/vrajsutariya24', label: 'GitHub Profile' },
+                  { emoji: '📂', href: 'https://github.com/vrajsutariya24?tab=repositories', label: 'My Repositories' },
+                ].map(({ emoji, href, label }, idx) => (
+                  <motion.a
+                    key={idx}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={label}
+                    whileHover={{ scale: 1.2 }}
+                    whileTap={{ scale: 0.9 }}
+                    className="text-2xl hover:opacity-80 transition-opacity"
+                  >
+                    {emoji}
+                  </motion.a>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
         </div>
-
-        {/* Contact Info */}
-        <div className="space-y-6">
-          <div className="bg-slate-900/80 backdrop-blur-sm border border-slate-800 rounded-xl p-6">
-            <h2 className="text-2xl font-bold text-white mb-4">Contact Information</h2>
-
-            <div className="space-y-4">
-              {/* Email */}
-              <div className="flex items-start gap-3">
-                <svg className="w-6 h-6 text-primary-400 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-                <div>
-                  <h3 className="font-medium text-white mb-1">Email</h3>
-                  <a href="mailto:vrajsutariya2402@gmail.com" className="text-slate-400 hover:text-primary-400 transition-colors">
-                    vrajsutariya2402@gmail.com
-                  </a>
-                </div>
-              </div>
-
-              {/* GitHub */}
-              <div className="flex items-start gap-3">
-                <svg className="w-6 h-6 text-primary-400 flex-shrink-0 mt-1" fill="currentColor" viewBox="0 0 24 24">
-                  <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
-                </svg>
-                <div>
-                  <h3 className="font-medium text-white mb-1">GitHub</h3>
-                  <a href="https://github.com/Vrajcharusat24" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-primary-400 transition-colors">
-                    github.com/Vrajcharusat24
-                  </a>
-                </div>
-              </div>
-
-              {/* Location */}
-              <div className="flex items-start gap-3">
-                <svg className="w-6 h-6 text-primary-400 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                <div>
-                  <h3 className="font-medium text-white mb-1">Location</h3>
-                  <p className="text-slate-400">Gujarat, India</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      </motion.div>
     </div>
   )
 }

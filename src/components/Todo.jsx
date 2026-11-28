@@ -3,11 +3,20 @@ import './Todo.css';
 
 /**
  * Todo Component
- * Full-stack todo app with CRUD operations
- * Connects to Express backend on port 5001
+ * Full-stack todo app with CRUD operations + Authentication
+ * Connects to Express backend on port 3000
  */
 
 function Todo() {
+  // Authentication state
+  const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem('token'));
+  const [authMode, setAuthMode] = useState('login'); // 'login' or 'register'
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState('');
+
+  // Todo state
   const [todos, setTodos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -16,25 +25,92 @@ function Todo() {
   const [editingId, setEditingId] = useState(null);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiMessage, setAiMessage] = useState('');
 
-  const API_BASE = 'http://localhost:5001/api';
+  const API_BASE = 'http://localhost:3000/api'; // Backend API
+  const MONGODB_API_BASE = 'http://localhost:3000/api'; // Backend API for AI features
 
   // Fetch all todos on mount
   useEffect(() => {
-    fetchTodos();
-  }, []);
+    if (isAuthenticated) {
+      fetchTodos();
+    }
+  }, [isAuthenticated]);
+
+  // ============ AUTHENTICATION FUNCTIONS ============
+
+  // Handle login/register
+  const handleAuth = async (e) => {
+    e.preventDefault();
+    
+    if (!authEmail || !authPassword) {
+      setAuthError('Email and password required');
+      return;
+    }
+
+    try {
+      setAuthLoading(true);
+      setAuthError('');
+
+      const endpoint = authMode === 'login' ? 'auth/login' : 'auth/register';
+      const response = await fetch(`${API_BASE}/${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: authEmail,
+          password: authPassword
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || `${authMode} failed`);
+      }
+
+      // Store token
+      localStorage.setItem('token', data.token);
+      setIsAuthenticated(true);
+      setAuthEmail('');
+      setAuthPassword('');
+      setAuthError('');
+    } catch (err) {
+      setAuthError(err.message);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  // Handle logout
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    setIsAuthenticated(false);
+    setTodos([]);
+    setTitle('');
+    setDescription('');
+    setError('');
+  };
+
+  // ============ TODO FUNCTIONS ============
 
   // Fetch todos from backend
   const fetchTodos = async () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch(`${API_BASE}/todos`);
+      const token = localStorage.getItem('token');
+      
+      const response = await fetch(`${API_BASE}/tasks`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
       
       if (!response.ok) throw new Error('Failed to fetch todos');
       
       const data = await response.json();
-      setTodos(data.data);
+      setTodos(data.data || []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -52,9 +128,13 @@ function Todo() {
     }
 
     try {
-      const response = await fetch(`${API_BASE}/todos`, {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE}/tasks`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
         body: JSON.stringify({
           title: title.trim(),
           description: description.trim(),
@@ -77,13 +157,17 @@ function Todo() {
   // Delete todo
   const handleDeleteTodo = async (id) => {
     try {
-      const response = await fetch(`${API_BASE}/todos/${id}`, {
-        method: 'DELETE'
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE}/tasks/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
       });
 
       if (!response.ok) throw new Error('Failed to delete todo');
 
-      setTodos(todos.filter(t => t.id !== id));
+      setTodos(todos.filter(t => t._id !== id));
       setError(null);
     } catch (err) {
       setError(err.message);
@@ -92,12 +176,16 @@ function Todo() {
 
   // Toggle todo completion
   const handleToggleTodo = async (id) => {
-    const todo = todos.find(t => t.id === id);
+    const todo = todos.find(t => t._id === id);
     
     try {
-      const response = await fetch(`${API_BASE}/todos/${id}`, {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE}/tasks/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
         body: JSON.stringify({
           completed: !todo.completed
         })
@@ -106,7 +194,7 @@ function Todo() {
       if (!response.ok) throw new Error('Failed to update todo');
 
       const data = await response.json();
-      setTodos(todos.map(t => t.id === id ? data.data : t));
+      setTodos(todos.map(t => t._id === id ? data.data : t));
       setError(null);
     } catch (err) {
       setError(err.message);
@@ -115,7 +203,7 @@ function Todo() {
 
   // Start editing
   const handleStartEdit = (todo) => {
-    setEditingId(todo.id);
+    setEditingId(todo._id);
     setEditTitle(todo.title);
     setEditDescription(todo.description);
   };
@@ -128,9 +216,13 @@ function Todo() {
     }
 
     try {
-      const response = await fetch(`${API_BASE}/todos/${id}`, {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_BASE}/tasks/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
         body: JSON.stringify({
           title: editTitle.trim(),
           description: editDescription.trim()
@@ -140,7 +232,7 @@ function Todo() {
       if (!response.ok) throw new Error('Failed to update todo');
 
       const data = await response.json();
-      setTodos(todos.map(t => t.id === id ? data.data : t));
+      setTodos(todos.map(t => t._id === id ? data.data : t));
       setEditingId(null);
       setEditTitle('');
       setEditDescription('');
@@ -157,11 +249,143 @@ function Todo() {
     setEditDescription('');
   };
 
+  // Generate description using AI (Practical 13)
+  const handleGenerateDescription = async () => {
+    if (!title.trim()) {
+      setError('Please enter a task title first');
+      return;
+    }
+
+    try {
+      setAiLoading(true);
+      setAiMessage('🤖 Generating with AI...');
+
+      // Get token from localStorage (if available)
+      const token = localStorage.getItem('token');
+      
+      const response = await fetch(`${MONGODB_API_BASE}/ai/generate-description`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          title: title.trim()
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        // Graceful degradation: app continues even if AI fails
+        setAiMessage('⚠️ AI currently unavailable. Please write your own description.');
+        setError(null);
+        return;
+      }
+
+      if (data.success && data.description) {
+        setDescription(data.description);
+        setAiMessage('✅ Description generated! Feel free to edit it.');
+        setTimeout(() => setAiMessage(''), 3000);
+      } else if (data.fallback) {
+        // Graceful fallback
+        setAiMessage(`ℹ️ ${data.message}`);
+        setTimeout(() => setAiMessage(''), 3000);
+      }
+    } catch (err) {
+      console.error('AI Error:', err);
+      // Graceful degradation - app still works
+      setAiMessage('⚠️ Could not reach AI service. Continue manually.');
+      setTimeout(() => setAiMessage(''), 3000);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  // ============ RENDER ============
+
+  // Show login/register form if not authenticated
+  if (!isAuthenticated) {
+    return (
+      <div className="todo-container">
+        <div className="todo-header">
+          <h1>🔐 Welcome</h1>
+          <p className="todo-subtitle">Login or register to manage your tasks</p>
+        </div>
+
+        {/* Auth Error */}
+        {authError && (
+          <div className="error-message">
+            ⚠️ {authError}
+            <button onClick={() => setAuthError('')} className="close-error">✕</button>
+          </div>
+        )}
+
+        {/* Auth Form */}
+        <form onSubmit={handleAuth} className="todo-form" style={{ maxWidth: '400px', margin: '0 auto' }}>
+          <div className="form-group">
+            <input
+              type="email"
+              placeholder="Email"
+              value={authEmail}
+              onChange={(e) => setAuthEmail(e.target.value)}
+              className="input-title"
+            />
+            <input
+              type="password"
+              placeholder="Password"
+              value={authPassword}
+              onChange={(e) => setAuthPassword(e.target.value)}
+              className="input-title"
+            />
+          </div>
+
+          <button type="submit" className="btn btn-add" disabled={authLoading}>
+            {authLoading ? '⏳ Loading...' : authMode === 'login' ? '🔓 Login' : '📝 Register'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setAuthMode(authMode === 'login' ? 'register' : 'login');
+              setAuthError('');
+            }}
+            className="btn"
+            style={{
+              width: '100%',
+              marginTop: '1rem',
+              background: 'rgba(107, 114, 128, 0.2)',
+              color: '#d1d5db',
+              border: '1px solid #6b7280'
+            }}
+          >
+            {authMode === 'login' ? '📝 Or Register' : '🔓 Or Login'}
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  // Show todos if authenticated
   return (
     <div className="todo-container">
       <div className="todo-header">
         <h1>📝 My Todos</h1>
         <p className="todo-subtitle">Stay organized and productive</p>
+        <button 
+          onClick={handleLogout}
+          style={{
+            marginTop: '1rem',
+            padding: '0.5rem 1rem',
+            background: 'rgba(220, 38, 38, 0.2)',
+            border: '1px solid #dc2626',
+            color: '#fca5a5',
+            borderRadius: '0.5rem',
+            cursor: 'pointer'
+          }}
+        >
+          🚪 Logout
+        </button>
       </div>
 
       {/* Error message */}
@@ -182,6 +406,22 @@ function Todo() {
             onChange={(e) => setTitle(e.target.value)}
             className="input-title"
           />
+          <div className="ai-button-container">
+            <button 
+              type="button"
+              onClick={handleGenerateDescription}
+              disabled={aiLoading || !title.trim()}
+              className="btn btn-ai"
+              title="Generate description with AI (Practical 13)"
+            >
+              {aiLoading ? '⏳ Generating...' : '🤖 AI Generate'}
+            </button>
+          </div>
+          {aiMessage && (
+            <div className="ai-message">
+              {aiMessage}
+            </div>
+          )}
           <textarea
             placeholder="Add description (optional)"
             value={description}
@@ -204,7 +444,7 @@ function Todo() {
           <h2 className="todos-count">Tasks: {todos.length}</h2>
           
           {todos.map((todo) => (
-            <div key={todo.id} className={`todo-item ${todo.completed ? 'completed' : ''}`}>
+            <div key={todo._id} className={`todo-item ${todo.completed ? 'completed' : ''}`}>
               {editingId === todo.id ? (
                 // Edit mode
                 <div className="todo-edit">
@@ -222,7 +462,7 @@ function Todo() {
                   />
                   <div className="edit-buttons">
                     <button 
-                      onClick={() => handleUpdateTodo(todo.id)} 
+                      onClick={() => handleUpdateTodo(todo._id)} 
                       className="btn btn-save"
                     >
                       ✓ Save
@@ -266,7 +506,7 @@ function Todo() {
                       ✏️ Edit
                     </button>
                     <button 
-                      onClick={() => handleDeleteTodo(todo.id)} 
+                      onClick={() => handleDeleteTodo(todo._id)} 
                       className="btn btn-delete"
                       title="Delete"
                     >

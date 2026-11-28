@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -10,7 +10,29 @@
   }
   
   body {
-    @apply bg-slate-950 text-slate-100 antialiased;
+    @apply bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-slate-100 antialiased;
+    background-attachment: fixed;
+    position: relative;
+  }
+  
+  /* Animated gradient mesh background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 20% 50%, rgba(6, 182, 212, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 50% 20%, rgba(14, 165, 233, 0.05) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  main {
+    @apply relative z-10;
   }
   
   /* Custom scrollbar */
@@ -19,16 +41,59 @@
   }
   
   ::-webkit-scrollbar-track {
-    @apply bg-slate-900;
+    @apply bg-slate-900/50;
   }
   
   ::-webkit-scrollbar-thumb {
-    @apply bg-slate-700 rounded-full hover:bg-slate-600;
+    @apply bg-gradient-to-b from-accent-400 to-secondary-500 rounded-full hover:from-accent-500 hover:to-secondary-600;
   }
   
   /* Selection */
   ::selection {
-    @apply bg-primary-500/30 text-white;
+    @apply bg-secondary-500/40 text-white;
+  }
+  
+  /* Focus visible */
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent-400 ring-offset-2 ring-offset-slate-950;
+  }
+}
+
+@layer components {
+  /* Glassmorphism card */
+  .glass-card {
+    @apply backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl;
+  }
+  
+  .glass-card-sm {
+    @apply backdrop-blur-md bg-white/[0.03] border border-white/10 rounded-xl;
+  }
+  
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-accent-400 via-secondary-500 to-primary-400 bg-clip-text text-transparent;
+  }
+  
+  .gradient-text-lg {
+    @apply bg-gradient-to-r from-accent-400 via-secondary-500 to-primary-400 bg-clip-text text-transparent font-heading font-bold;
+  }
+  
+  /* Button styles */
+  .btn-primary {
+    @apply px-6 py-3 bg-gradient-to-r from-accent-400 to-accent-500 hover:from-accent-500 hover:to-accent-600 text-slate-950 font-semibold rounded-lg transition-all duration-300 hover:shadow-glow focus-visible:ring-accent-400;
+  }
+  
+  .btn-secondary {
+    @apply px-6 py-3 glass-card-sm text-white font-semibold rounded-lg hover:border-white/20 transition-all duration-300 focus-visible:ring-accent-400;
+  }
+  
+  /* Glow effect */
+  .glow-effect {
+    @apply shadow-glow transition-all duration-300;
+  }
+  
+  .glow-effect:hover {
+    @apply shadow-glow-lg;
   }
 }
 
@@ -48,13 +113,17 @@
   /* Skill chip hover effect */
   @media (prefers-reduced-motion: no-preference) {
     .skill-chip {
-      transition: transform 150ms ease, border-color 150ms ease, color 150ms ease;
+      @apply transition-all duration-300 cursor-pointer;
     }
     
     .skill-chip:hover {
-      transform: translateY(-2px);
-      border-color: #3b82f6;
-      color: #60a5fa;
+      @apply transform -translate-y-1 border-accent-400/50 text-accent-300 shadow-glow;
     }
+  }
+  
+  /* Subtle grain texture */
+  .grain {
+    background-image: 
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' result='noise' /%3E%3CfeColorMatrix in='noise' type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
   }
 }
