@@ -31,13 +31,15 @@ export async function apiCall(endpoint, options = {}) {
     })
 
     // Handle 401 - clear token and redirect to login
-    if (response.status === 401) {
+       const data = await response.json().catch(() => ({}))
+
+    // 401 on an authenticated request = session expired -> go to login.
+    // 401 on the login call itself = wrong credentials -> show the message.
+    if (response.status === 401 && !endpoint.startsWith('/api/auth/')) {
       localStorage.removeItem('token')
       window.location.href = '/login'
-      return
+      throw new Error('Session expired, please log in again')
     }
-
-    const data = await response.json()
 
     if (!response.ok) {
       // Throw clear error message from backend
@@ -54,31 +56,28 @@ export async function apiCall(endpoint, options = {}) {
 /**
  * Login or register user
  */
+/**
+ * Login or register user.
+ * Register returns { id, email } with no token, so we always log in afterwards.
+ */
 export async function authenticate(email, password, isRegister = false) {
   if (isRegister) {
-    // Register returns token, so just register
-    const registerResponse = await apiCall('/api/auth/register', {
+    await apiCall('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     })
-    if (registerResponse?.data?.token) {
-      localStorage.setItem('token', registerResponse.data.token)
-      return registerResponse.data.token
-    }
-    throw new Error('No token received from register')
   }
-  
+
   const response = await apiCall('/api/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   })
-  
-  if (response?.data?.token) {
-    localStorage.setItem('token', response.data.token)
-    return response.data.token
-  }
-  
-  throw new Error('No token received')
+
+const token = response?.data?.token ?? response?.data?.data?.token ?? response?.token
+  if (!token) throw new Error('Login failed: no token received')
+
+  localStorage.setItem('token', token)
+  return token
 }
 
 /**
