@@ -20,6 +20,7 @@ import NavBar from './components/NavBar'
 // Lazy-loaded route components
 const Home = lazy(() => import('./components/Home'))
 const Projects = lazy(() => import('./components/Projects'))
+const Login = lazy(() => import('./components/Login'))
 const Contact = lazy(() => import('./components/Contact'))
 const Todo = lazy(() => import('./components/Todo'))
 
@@ -70,6 +71,7 @@ function App() {
         <main className="relative z-10 max-w-6xl mx-auto px-6 py-8 pt-32">
           <Suspense fallback={<LoadingSpinner />}>
             <Routes>
+              <Route path="/login" element={<Login />} />
               <Route path="/" element={<Home />} />
               <Route path="/projects" element={<Projects />} />
               <Route path="/projects/:username" element={<Projects />} />

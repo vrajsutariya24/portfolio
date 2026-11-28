@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { LogOut, Plus, Edit2, Trash2, Check, X } from 'lucide-react'
+import { LoginForm } from './Login'
 
 /**
  * Projects Component (Practical 6: Task Management)
@@ -86,116 +87,6 @@ function ErrorMessage({ error, onDismiss }) {
             <X className="w-5 h-5" />
           </button>
         )}
-      </div>
-    </motion.div>
-  )
-}
-
-// Login Form
-function LoginForm({ email, setEmail, password, setPassword, onSubmit, loading, error }) {
-  const [isRegister, setIsRegister] = useState(false)
-  const [registerPassword2, setRegisterPassword2] = useState('')
-
-  const handleRegisterSubmit = async (e) => {
-    e.preventDefault()
-    if (password !== registerPassword2) {
-      alert('Passwords do not match!')
-      return
-    }
-    if (password.length < 6) {
-      alert('Password must be at least 6 characters!')
-      return
-    }
-    onSubmit(e, true)
-    setRegisterPassword2('')
-  }
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="max-w-md mx-auto mt-12"
-    >
-      <div className="glass-card border border-white/10 rounded-2xl p-8 space-y-6">
-        <div>
-          <h2 className="text-3xl font-heading font-bold gradient-text-lg mb-2">
-            {isRegister ? 'Create Account' : 'Login'}
-          </h2>
-          <p className="text-slate-400 text-sm">
-            {isRegister ? 'Create a new account' : 'Sign in to manage tasks'}
-          </p>
-        </div>
-
-        {error && error !== 'Please login to view tasks' && (
-          <ErrorMessage error={error} />
-        )}
-
-        <form onSubmit={isRegister ? handleRegisterSubmit : onSubmit} className="space-y-4">
-          <motion.div whileHover={{ scale: 1.01 }}>
-            <label className="block text-sm font-medium text-slate-300 mb-2">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="your.email@example.com"
-              className="w-full px-4 py-3 glass-card-sm border border-white/10 rounded-lg text-white placeholder-slate-500 focus-visible:border-accent-400 focus-visible:shadow-glow transition-all"
-              disabled={loading}
-              required
-            />
-          </motion.div>
-
-          <motion.div whileHover={{ scale: 1.01 }}>
-            <label className="block text-sm font-medium text-slate-300 mb-2">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 6 characters"
-              className="w-full px-4 py-3 glass-card-sm border border-white/10 rounded-lg text-white placeholder-slate-500 focus-visible:border-accent-400 focus-visible:shadow-glow transition-all"
-              disabled={loading}
-              required
-            />
-          </motion.div>
-
-          {isRegister && (
-            <motion.div whileHover={{ scale: 1.01 }}>
-              <label className="block text-sm font-medium text-slate-300 mb-2">Confirm Password</label>
-              <input
-                type="password"
-                value={registerPassword2}
-                onChange={(e) => setRegisterPassword2(e.target.value)}
-                placeholder="Repeat password"
-                className="w-full px-4 py-3 glass-card-sm border border-white/10 rounded-lg text-white placeholder-slate-500 focus-visible:border-accent-400 focus-visible:shadow-glow transition-all"
-                disabled={loading}
-                required
-              />
-            </motion.div>
-          )}
-
-          <motion.button
-            type="submit"
-            disabled={loading}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="btn-primary w-full disabled:opacity-50 transition-all"
-          >
-            {loading ? (isRegister ? 'Creating...' : 'Signing in...') : (isRegister ? 'Create Account' : 'Sign In')}
-          </motion.button>
-        </form>
-
-        <div className="text-center">
-          <button
-            onClick={() => {
-              setIsRegister(!isRegister)
-              setEmail('')
-              setPassword('')
-              setRegisterPassword2('')
-            }}
-            className="text-accent-400 hover:text-accent-300 text-sm font-medium transition-colors"
-          >
-            {isRegister ? 'Back to login' : 'Create new account'}
-          </button>
-        </div>
       </div>
     </motion.div>
   )
