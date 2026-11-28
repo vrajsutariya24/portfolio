@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { LogOut, Plus, Edit2, Trash2, Check, X } from 'lucide-react'
 import { LoginForm } from './Login'
+import { apiCall, logout } from '../api'
 
 /**
  * Projects Component (Practical 6: Task Management)
@@ -17,8 +18,6 @@ import { LoginForm } from './Login'
  */
 
 const API_BASE = 'http://localhost:3000'
-
-// Toast Notification with glassmorphism
 function Notification({ message, type, onClose }) {
   useEffect(() => {
     const timer = setTimeout(onClose, 3000)
@@ -352,22 +351,15 @@ function Projects() {
       setLoginLoading(true)
       setError(null)
 
-      const endpoint = isRegister ? `${API_BASE}/auth/register` : `${API_BASE}/auth/login`
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: loginEmail, password: loginPassword })
-      })
+      const result = await apiCall(
+        isRegister ? '/api/auth/register' : '/api/auth/login',
+        {
+          method: 'POST',
+          body: JSON.stringify({ email: loginEmail, password: loginPassword })
+        }
+      )
 
-      if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.details || 'Authentication failed')
-      }
-
-      const result = await response.json()
       const newToken = result.data.token
-      
-      localStorage.setItem('token', newToken)
       setToken(newToken)
       setShowLoginForm(false)
       setNotification({ type: 'success', message: isRegister ? 'Account created!' : 'Logged in!' })
@@ -380,7 +372,7 @@ function Projects() {
   }
 
   const handleLogout = () => {
-    localStorage.removeItem('token')
+    logout()
     setToken(null)
     setTasks([])
     setShowLoginForm(true)
@@ -392,12 +384,11 @@ function Projects() {
       setLoading(true)
       setError(null)
 
-      const response = await fetch(`${API_BASE}/tasks`, {
+      const result = await apiCall('/tasks', {
+        method: 'GET',
         headers: { 'Authorization': `Bearer ${authToken}` }
       })
       
-      if (!response.ok) throw new Error('Failed to fetch tasks')
-      const result = await response.json()
       setTasks(result.data || [])
     } catch (err) {
       setError(err.message)
@@ -409,17 +400,11 @@ function Projects() {
   const handleCreateTask = async (taskData) => {
     try {
       setOperationError(null)
-      const response = await fetch(`${API_BASE}/tasks`, {
+      const result = await apiCall('/tasks', {
         method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
         body: JSON.stringify(taskData)
       })
 
-      if (!response.ok) throw new Error('Failed to create task')
-      const result = await response.json()
       setTasks([result.data, ...tasks])
       setNotification({ type: 'success', message: 'Task added!' })
     } catch (err) {
@@ -430,17 +415,11 @@ function Projects() {
   const handleToggleTask = async (taskId, completed) => {
     try {
       setOperationError(null)
-      const response = await fetch(`${API_BASE}/tasks/${taskId}`, {
+      const result = await apiCall(`/tasks/${taskId}`, {
         method: 'PUT',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
         body: JSON.stringify({ completed })
       })
 
-      if (!response.ok) throw new Error('Failed to update task')
-      const result = await response.json()
       setTasks(tasks.map(t => t._id === taskId ? result.data : t))
       setNotification({ type: 'success', message: completed ? 'Task completed!' : 'Task reopened!' })
     } catch (err) {
@@ -451,12 +430,9 @@ function Projects() {
   const handleDeleteTask = async (taskId) => {
     try {
       setOperationError(null)
-      const response = await fetch(`${API_BASE}/tasks/${taskId}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${token}` }
+      await apiCall(`/tasks/${taskId}`, {
+        method: 'DELETE'
       })
-
-      if (!response.ok) throw new Error('Failed to delete task')
       setTasks(tasks.filter(t => t._id !== taskId))
       setNotification({ type: 'success', message: 'Task deleted!' })
     } catch (err) {
@@ -467,17 +443,10 @@ function Projects() {
   const handleEditTask = async (taskId, updatedData) => {
     try {
       setOperationError(null)
-      const response = await fetch(`${API_BASE}/tasks/${taskId}`, {
+      const result = await apiCall(`/tasks/${taskId}`, {
         method: 'PUT',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
         body: JSON.stringify(updatedData)
       })
-
-      if (!response.ok) throw new Error('Failed to update task')
-      const result = await response.json()
       setTasks(tasks.map(t => t._id === taskId ? result.data : t))
       setNotification({ type: 'success', message: 'Task updated!' })
     } catch (err) {

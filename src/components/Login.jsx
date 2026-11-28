@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { authenticate } from '../api'
 
 /**
  * Login Component (Practical 8: Extracted from Projects)
@@ -10,8 +11,6 @@ import { useNavigate } from 'react-router-dom'
  */
 
 const API_BASE = 'http://localhost:3000'
-
-// Error Message (reused from Projects)
 function ErrorMessage({ error, onDismiss }) {
   return (
     <motion.div
@@ -177,23 +176,7 @@ function Login() {
     try {
       setLoading(true)
       setError(null)
-
-      const endpoint = isRegisterMode ? `${API_BASE}/auth/register` : `${API_BASE}/auth/login`
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      })
-
-      if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.details || 'Authentication failed')
-      }
-
-      const result = await response.json()
-      const token = result.data.token
-      
-      localStorage.setItem('token', token)
+      const token = await authenticate(email, password, isRegisterMode)
       navigate('/projects')
     } catch (err) {
       setError(err.message)
