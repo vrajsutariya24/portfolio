@@ -41,11 +41,11 @@ export async function apiCall(endpoint, options = {}) {
 
     if (!response.ok) {
       // Throw clear error message from backend
-      const errorMessage = data.error || data.details || 'Request failed'
+      const errorMessage = data.error || (Array.isArray(data.details) ? data.details.join(', ') : data.details) || 'Request failed'
       throw new Error(errorMessage)
     }
 
-    return data
+    return { success: true, data }
   } catch (error) {
     throw new Error(error.message || 'API request failed')
   }
@@ -55,8 +55,24 @@ export async function apiCall(endpoint, options = {}) {
  * Login or register user
  */
 export async function authenticate(email, password, isRegister = false) {
-  const endpoint = isRegister ? '/api/auth/register' : '/api/auth/login'
-  const response = await apiCall(endpoint, {
+  if (isRegister) {
+    // After successful register, login with same credentials to get token
+    await apiCall('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    })
+    const loginResponse = await apiCall('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    })
+    if (loginResponse?.data?.token) {
+      localStorage.setItem('token', loginResponse.data.token)
+      return loginResponse.data.token
+    }
+    throw new Error('Login after register failed')
+  }
+  
+  const response = await apiCall('/api/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   })

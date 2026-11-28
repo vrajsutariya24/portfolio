@@ -350,16 +350,36 @@ function Projects() {
       setLoginLoading(true)
       setError(null)
 
-      const result = await apiCall(
-        isRegister ? '/api/auth/register' : '/api/auth/login',
-        {
-          method: 'POST',
-          body: JSON.stringify({ email: loginEmail, password: loginPassword })
-        }
-      )
+      if (isRegister) {
+        // Register first
+        await apiCall('/api/auth/register',
+          {
+            method: 'POST',
+            body: JSON.stringify({ email: loginEmail, password: loginPassword })
+          }
+        )
+        // Then login to get token
+        const result = await apiCall('/api/auth/login',
+          {
+            method: 'POST',
+            body: JSON.stringify({ email: loginEmail, password: loginPassword })
+          }
+        )
+        const newToken = result.data.token
+        localStorage.setItem('token', newToken)
+        setToken(newToken)
+      } else {
+        const result = await apiCall('/api/auth/login',
+          {
+            method: 'POST',
+            body: JSON.stringify({ email: loginEmail, password: loginPassword })
+          }
+        )
+        const newToken = result.data.token
+        localStorage.setItem('token', newToken)
+        setToken(newToken)
+      }
 
-      const newToken = result.data.token
-      setToken(newToken)
       setShowLoginForm(false)
       setNotification({ type: 'success', message: isRegister ? 'Account created!' : 'Logged in!' })
       fetchTasks(newToken)
