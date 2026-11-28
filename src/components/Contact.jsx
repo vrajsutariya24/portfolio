@@ -1,33 +1,95 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Mail, Phone, MapPin, Send } from 'lucide-react'
+import { Mail, MapPin, Github, Download, Copy, Clock, Send, Check } from 'lucide-react'
 
 /**
- * Contact Component - Premium Form Design
- * Controlled form with live character counter and social links
+ * Contact Component - Redesigned with quick actions and improved form
+ * Features: Available badge, quick action buttons, contact info cards, 
+ * improved form with subject selector and validation, mailto link submission
  */
 function Contact() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [subject, setSubject] = useState('Collaboration')
   const [message, setMessage] = useState('')
-  const [showTooltip, setShowTooltip] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [validationErrors, setValidationErrors] = useState({})
 
   const maxChars = 500
   const charCount = message.length
+  const EMAIL = 'vrajsutariya2402@gmail.com'
 
+  // Email validation regex
+  const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+
+  // Validate form
+  const validateForm = () => {
+    const errors = {}
+    if (!name.trim()) errors.name = 'Name is required'
+    if (!email.trim()) errors.email = 'Email is required'
+    else if (!isValidEmail(email)) errors.email = 'Valid email is required'
+    if (message.trim().length < 10) errors.message = 'Message must be at least 10 characters'
+    return errors
+  }
+
+  // Handle submit - open mailto with prefilled values
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!name.trim() || !email.trim() || !message.trim()) return
+    
+    const errors = validateForm()
+    setValidationErrors(errors)
+    
+    if (Object.keys(errors).length > 0) return
 
-    // Simulate sending
+    // Build mailto link with subject and body
+    const mailtoLink = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+      `Name: ${name}\nEmail: ${email}\n\n${message}`
+    )}`
+    
+    window.location.href = mailtoLink
+    
+    // Show success state
     setSubmitted(true)
     setTimeout(() => {
+      setSubmitted(false)
       setName('')
       setEmail('')
       setMessage('')
-      setSubmitted(false)
-    }, 2000)
+      setValidationErrors({})
+    }, 3000)
+  }
+
+  // Copy email to clipboard
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch (err) {
+      console.error('Failed to copy:', err)
+    }
+  }
+
+  // Form validation helpers
+  const isFormValid = () => {
+    return name.trim() && isValidEmail(email) && message.trim().length >= 10
+  }
+
+  const handleNameChange = (e) => {
+    setName(e.target.value)
+    if (validationErrors.name) setValidationErrors({ ...validationErrors, name: '' })
+  }
+
+  const handleEmailChange = (e) => {
+    setEmail(e.target.value)
+    if (validationErrors.email) setValidationErrors({ ...validationErrors, email: '' })
+  }
+
+  const handleMessageChange = (e) => {
+    const value = e.target.value.slice(0, maxChars)
+    setMessage(value)
+    if (validationErrors.message) setValidationErrors({ ...validationErrors, message: '' })
   }
 
   const containerVariants = {
@@ -57,15 +119,91 @@ function Contact() {
         viewport={{ once: true, amount: 0.2 }}
       >
         {/* Header */}
-        <motion.div variants={itemVariants} className="text-center space-y-3 md:space-y-4">
+        <motion.div variants={itemVariants} className="text-center space-y-4 md:space-y-6">
           <h1 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold gradient-text-lg">
             Get In Touch
           </h1>
-          <p className="text-base md:text-lg text-slate-400 max-w-2xl mx-auto px-4 md:px-0">
-            Have a project in mind? Let's collaborate and create something amazing together.
-          </p>
+          
+          {/* Available Badge */}
+          <motion.div
+            className="inline-flex items-center gap-2 glass-card-sm px-4 py-2 w-fit mx-auto"
+            animate={{ opacity: [0.8, 1, 0.8] }}
+            transition={{ duration: 2, repeat: Infinity }}
+          >
+            <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
+            <span className="text-sm font-medium text-green-300">Available for internships</span>
+          </motion.div>
+          
+          <div className="space-y-2">
+            <p className="text-lg md:text-xl font-medium text-slate-200">
+              Let's build something together
+            </p>
+            <p className="text-base md:text-lg text-slate-400 max-w-2xl mx-auto px-4 md:px-0">
+              Open to internships and freelance projects. I usually reply within 24 hours.
+            </p>
+          </div>
         </motion.div>
 
+        {/* Quick Actions Row */}
+        <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center flex-wrap">
+          <motion.a
+            href={`mailto:${EMAIL}`}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            aria-label="Send email"
+            className="btn-primary inline-flex items-center justify-center gap-2 whitespace-nowrap"
+          >
+            <Mail className="w-5 h-5" />
+            Email me
+          </motion.a>
+
+          <motion.button
+            onClick={handleCopyEmail}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            aria-label="Copy email address"
+            className="btn-secondary inline-flex items-center justify-center gap-2 whitespace-nowrap"
+          >
+            {copied ? (
+              <>
+                <Check className="w-5 h-5" />
+                Copied!
+              </>
+            ) : (
+              <>
+                <Copy className="w-5 h-5" />
+                Copy email
+              </>
+            )}
+          </motion.button>
+
+          <motion.a
+            href="/resume.pdf"
+            download
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            aria-label="Download resume"
+            className="btn-secondary inline-flex items-center justify-center gap-2 whitespace-nowrap"
+          >
+            <Download className="w-5 h-5" />
+            Resume
+          </motion.a>
+
+          <motion.a
+            href="https://github.com/vrajsutariya24"
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            aria-label="Visit GitHub profile"
+            className="btn-secondary inline-flex items-center justify-center gap-2 whitespace-nowrap"
+          >
+            <Github className="w-5 h-5" />
+            GitHub
+          </motion.a>
+        </motion.div>
+
+        {/* Form and Info Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
           {/* Contact Form */}
           <motion.div
@@ -83,12 +221,12 @@ function Contact() {
                 <motion.div
                   animate={{ scale: [1, 1.2, 1] }}
                   transition={{ duration: 0.6 }}
-                  className="text-5xl mb-4"
+                  className="text-5xl mb-4 text-green-400"
                 >
-                  ✓
+                  <Check className="w-16 h-16 mx-auto" />
                 </motion.div>
-                <h3 className="text-2xl font-bold text-white mb-2">Message Sent!</h3>
-                <p className="text-slate-400">Thanks for reaching out. I'll get back to you soon.</p>
+                <h3 className="text-2xl font-bold text-white mb-2">Thanks!</h3>
+                <p className="text-slate-400">Your email app should open. I'll get back to you soon.</p>
               </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
@@ -101,12 +239,16 @@ function Contact() {
                     type="text"
                     id="name"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={handleNameChange}
                     placeholder="John Doe"
-                    required
                     whileFocus={{ scale: 1.01 }}
-                    className="w-full px-3 md:px-4 py-2 md:py-3 glass-card-sm border border-white/10 rounded-lg text-white placeholder-slate-500 focus-visible:border-accent-400 transition-colors focus-visible:shadow-glow text-sm md:text-base"
+                    className={`w-full px-3 md:px-4 py-2 md:py-3 glass-card-sm border rounded-lg text-white placeholder-slate-500 focus-visible:border-accent-400 transition-colors focus-visible:shadow-glow text-sm md:text-base ${
+                      validationErrors.name ? 'border-red-500/50' : 'border-white/10'
+                    }`}
                   />
+                  {validationErrors.name && (
+                    <p className="text-xs text-red-400">{validationErrors.name}</p>
+                  )}
                 </motion.div>
 
                 {/* Email Input */}
@@ -118,12 +260,35 @@ function Contact() {
                     type="email"
                     id="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={handleEmailChange}
                     placeholder="john@example.com"
-                    required
                     whileFocus={{ scale: 1.01 }}
-                    className="w-full px-3 md:px-4 py-2 md:py-3 glass-card-sm border border-white/10 rounded-lg text-white placeholder-slate-500 focus-visible:border-accent-400 transition-colors focus-visible:shadow-glow text-sm md:text-base"
+                    className={`w-full px-3 md:px-4 py-2 md:py-3 glass-card-sm border rounded-lg text-white placeholder-slate-500 focus-visible:border-accent-400 transition-colors focus-visible:shadow-glow text-sm md:text-base ${
+                      validationErrors.email ? 'border-red-500/50' : 'border-white/10'
+                    }`}
                   />
+                  {validationErrors.email && (
+                    <p className="text-xs text-red-400">{validationErrors.email}</p>
+                  )}
+                </motion.div>
+
+                {/* Subject Select */}
+                <motion.div variants={itemVariants} className="space-y-2">
+                  <label htmlFor="subject" className="block text-sm font-medium text-slate-300">
+                    Subject
+                  </label>
+                  <motion.select
+                    id="subject"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    whileFocus={{ scale: 1.01 }}
+                    className="w-full px-3 md:px-4 py-2 md:py-3 glass-card-sm border border-white/10 rounded-lg text-white bg-slate-900/50 focus-visible:border-accent-400 transition-colors focus-visible:shadow-glow text-sm md:text-base cursor-pointer"
+                  >
+                    <option value="Internship">Internship Opportunity</option>
+                    <option value="Freelance project">Freelance Project</option>
+                    <option value="Collaboration">Collaboration</option>
+                    <option value="Just saying hi">Just saying hi</option>
+                  </motion.select>
                 </motion.div>
 
                 {/* Message Input */}
@@ -132,36 +297,22 @@ function Contact() {
                     <label htmlFor="message" className="block text-sm font-medium text-slate-300">
                       Message
                     </label>
-                    <div className="relative">
-                      <button
-                        type="button"
-                        onMouseEnter={() => setShowTooltip(true)}
-                        onMouseLeave={() => setShowTooltip(false)}
-                        className="text-xs text-slate-500 hover:text-slate-400 cursor-help"
-                      >
-                        Max {maxChars} chars
-                      </button>
-                      {showTooltip && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -5 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="absolute bottom-full right-0 mb-2 px-3 py-1 glass-card-sm text-xs text-slate-300 rounded whitespace-nowrap z-10"
-                        >
-                          Keep it concise and clear
-                        </motion.div>
-                      )}
-                    </div>
+                    <span className="text-xs text-slate-500">Min 10 chars, max {maxChars}</span>
                   </div>
                   <motion.textarea
                     id="message"
                     value={message}
-                    onChange={(e) => setMessage(e.target.value.slice(0, maxChars))}
+                    onChange={handleMessageChange}
                     placeholder="Tell me about your project..."
                     rows={4}
-                    required
                     whileFocus={{ scale: 1.01 }}
-                    className="w-full px-3 md:px-4 py-2 md:py-3 glass-card-sm border border-white/10 rounded-lg text-white placeholder-slate-500 focus-visible:border-accent-400 transition-colors focus-visible:shadow-glow resize-none text-sm md:text-base"
+                    className={`w-full px-3 md:px-4 py-2 md:py-3 glass-card-sm border rounded-lg text-white placeholder-slate-500 focus-visible:border-accent-400 transition-colors focus-visible:shadow-glow resize-none text-sm md:text-base ${
+                      validationErrors.message ? 'border-red-500/50' : 'border-white/10'
+                    }`}
                   />
+                  {validationErrors.message && (
+                    <p className="text-xs text-red-400">{validationErrors.message}</p>
+                  )}
                   
                   {/* Character counter */}
                   <div className="flex justify-between items-center pt-2">
@@ -187,13 +338,17 @@ function Contact() {
                 {/* Submit Button */}
                 <motion.button
                   type="submit"
-                  disabled={!name.trim() || !email.trim() || !message.trim()}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="btn-primary w-full inline-flex items-center justify-center gap-2 group disabled:opacity-50"
+                  disabled={!isFormValid()}
+                  whileHover={isFormValid() ? { scale: 1.05 } : {}}
+                  whileTap={isFormValid() ? { scale: 0.95 } : {}}
+                  className={`w-full inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-all py-3 ${
+                    isFormValid()
+                      ? 'btn-primary'
+                      : 'bg-slate-700/50 text-slate-400 cursor-not-allowed'
+                  }`}
                 >
                   Send Message
-                  <Send className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  <Send className="w-5 h-5" />
                 </motion.button>
               </form>
             )}
@@ -206,13 +361,13 @@ function Contact() {
                 Icon: Mail,
                 label: 'Email',
                 value: 'vrajsutariya2402@gmail.com',
-                href: 'mailto:vrajsutariya2402@gmail.com',
+                href: `mailto:${EMAIL}`,
               },
               {
-                Icon: Phone,
-                label: 'Phone',
-                value: '+91 (Your Number)',
-                href: 'tel:',
+                Icon: Clock,
+                label: 'Response time',
+                value: 'Within 24 hours',
+                href: null,
               },
               {
                 Icon: MapPin,
@@ -228,7 +383,7 @@ function Contact() {
                 whileHover={{ x: 4 }}
               >
                 <div className="flex items-start gap-4">
-                  <div className="p-3 glass-card-sm rounded-lg group-hover:text-accent-400 transition-colors text-secondary-400">
+                  <div className="p-3 glass-card-sm rounded-lg group-hover:text-accent-400 transition-colors text-secondary-400 flex-shrink-0">
                     <Icon className="w-6 h-6" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -236,8 +391,9 @@ function Contact() {
                     {href ? (
                       <a
                         href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        target={href.startsWith('http') ? '_blank' : undefined}
+                        rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                        aria-label={label}
                         className="text-slate-400 hover:text-accent-400 transition-colors text-sm break-all"
                       >
                         {value}
@@ -249,34 +405,6 @@ function Contact() {
                 </div>
               </motion.div>
             ))}
-
-            {/* Social CTA */}
-            <motion.div
-              variants={itemVariants}
-              className="glass-card p-6 text-center border-t border-white/10 pt-6"
-            >
-              <p className="text-sm text-slate-400 mb-4">Or reach me on</p>
-              <div className="flex justify-center gap-3">
-                {[
-                  { emoji: '🐙', href: 'https://github.com/vrajsutariya24', label: 'GitHub Profile' },
-                  { emoji: '✉️', href: 'mailto:vrajsutariya2402@gmail.com', label: 'Email' },
-                ].map(({ emoji, href, label }, idx) => (
-                  <motion.a
-                    key={idx}
-                    href={href}
-                    target={href.startsWith('http') ? '_blank' : undefined}
-                    rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    aria-label={label}
-                    title={label}
-                    whileHover={{ scale: 1.2 }}
-                    whileTap={{ scale: 0.9 }}
-                    className="text-2xl hover:opacity-80 transition-opacity"
-                  >
-                    {emoji}
-                  </motion.a>
-                ))}
-              </div>
-            </motion.div>
           </motion.div>
         </div>
       </motion.div>
