@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import { Github, Mail, Heart } from 'lucide-react'
 
 /**
@@ -14,6 +15,12 @@ function Footer({ name }) {
   const socialLinks = [
     { Icon: Github, href: 'https://github.com/vrajsutariya24', label: 'GitHub Profile' },
     { Icon: Mail, href: 'https://mail.google.com/mail/?view=cm&fs=1&to=vrajsutariya2402@gmail.com', label: 'Email' },
+  ]
+
+  const navLinks = [
+    { label: 'Home', path: '/' },
+    { label: 'Projects', path: '/projects' },
+    { label: 'Contact', path: '/contact' },
   ]
 
   return (
@@ -42,15 +49,18 @@ function Footer({ name }) {
           {/* Center: Quick links */}
           <div className="text-center">
             <div className="flex justify-center gap-6">
-              {['Home', 'Projects', 'Contact'].map((link) => (
-                <motion.a
-                  key={link}
-                  href={`/#${link.toLowerCase()}`}
+              {navLinks.map((link) => (
+                <motion.div
+                  key={link.label}
                   whileHover={{ color: '#06b6d4' }}
-                  className="text-sm text-slate-400 hover:text-accent-400 transition-colors"
                 >
-                  {link}
-                </motion.a>
+                  <Link
+                    to={link.path}
+                    className="text-sm text-slate-400 hover:text-accent-400 transition-colors cursor-pointer no-underline"
+                  >
+                    {link.label}
+                  </Link>
+                </motion.div>
               ))}
             </div>
           </div>
