@@ -107,26 +107,30 @@ function Header({ name, themeColor }) {
 
             {/* CTA Buttons */}
             <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-4 pt-4 justify-center">
-              <Link
-                to="/projects"
-                as={motion.a}
+              <motion.div
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="btn-primary inline-flex items-center justify-center gap-2 group whitespace-nowrap"
               >
-                View My Projects
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Link>
-              <Link
-                to="/contact"
-                as={motion.a}
+                <Link
+                  to="/projects"
+                  className="btn-primary inline-flex items-center justify-center gap-2 group whitespace-nowrap"
+                >
+                  View My Projects
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </motion.div>
+              <motion.div
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="btn-secondary inline-flex items-center justify-center gap-2 whitespace-nowrap"
               >
-                Get In Touch
-                <Mail className="w-5 h-5" />
-              </Link>
+                <Link
+                  to="/contact"
+                  className="btn-secondary inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                >
+                  Get In Touch
+                  <Mail className="w-5 h-5" />
+                </Link>
+              </motion.div>
             </motion.div>
 
             {/* Social Icons */}
