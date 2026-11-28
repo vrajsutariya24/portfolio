@@ -56,20 +56,16 @@ export async function apiCall(endpoint, options = {}) {
  */
 export async function authenticate(email, password, isRegister = false) {
   if (isRegister) {
-    // After successful register, login with same credentials to get token
-    await apiCall('/api/auth/register', {
+    // Register returns token, so just register
+    const registerResponse = await apiCall('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     })
-    const loginResponse = await apiCall('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    })
-    if (loginResponse?.data?.token) {
-      localStorage.setItem('token', loginResponse.data.token)
-      return loginResponse.data.token
+    if (registerResponse?.data?.token) {
+      localStorage.setItem('token', registerResponse.data.token)
+      return registerResponse.data.token
     }
-    throw new Error('Login after register failed')
+    throw new Error('No token received from register')
   }
   
   const response = await apiCall('/api/auth/login', {
