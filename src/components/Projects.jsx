@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { LogOut, Plus, Edit2, Trash2, Check, X } from 'lucide-react'
 import { LoginForm } from './Login'
-import { apiCall, logout } from '../api'
+import { authenticate, apiCall, logout } from '../api'
 
 /**
  * Projects Component (Practical 6: Task Management)
@@ -350,36 +350,10 @@ function Projects() {
       setLoginLoading(true)
       setError(null)
 
-      if (isRegister) {
-        // Register first
-        await apiCall('/api/auth/register',
-          {
-            method: 'POST',
-            body: JSON.stringify({ email: loginEmail, password: loginPassword })
-          }
-        )
-        // Then login to get token
-        const result = await apiCall('/api/auth/login',
-          {
-            method: 'POST',
-            body: JSON.stringify({ email: loginEmail, password: loginPassword })
-          }
-        )
-        const newToken = result.data.token
-        localStorage.setItem('token', newToken)
-        setToken(newToken)
-      } else {
-        const result = await apiCall('/api/auth/login',
-          {
-            method: 'POST',
-            body: JSON.stringify({ email: loginEmail, password: loginPassword })
-          }
-        )
-        const newToken = result.data.token
-        localStorage.setItem('token', newToken)
-        setToken(newToken)
-      }
-
+      // authenticate() handles register → login flow and stores token
+      const newToken = await authenticate(loginEmail, loginPassword, isRegister)
+      
+      setToken(newToken)
       setShowLoginForm(false)
       setNotification({ type: 'success', message: isRegister ? 'Account created!' : 'Logged in!' })
       fetchTasks(newToken)
