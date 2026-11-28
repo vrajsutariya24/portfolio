@@ -146,16 +146,14 @@ function Contact() {
 
         {/* Quick Actions Row */}
         <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center flex-wrap">
-          <motion.a
+          <a
             href={`mailto:${EMAIL}`}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
             aria-label="Send email"
-            className="btn-primary inline-flex items-center justify-center gap-2 whitespace-nowrap"
+            className="btn-primary inline-flex items-center justify-center gap-2 whitespace-nowrap no-underline"
           >
             <Mail className="w-5 h-5" />
             Email me
-          </motion.a>
+          </a>
 
           <motion.button
             onClick={handleCopyEmail}
@@ -177,30 +175,26 @@ function Contact() {
             )}
           </motion.button>
 
-          <motion.a
+          <a
             href="/resume.pdf"
             download
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
             aria-label="Download resume"
-            className="btn-secondary inline-flex items-center justify-center gap-2 whitespace-nowrap"
+            className="btn-secondary inline-flex items-center justify-center gap-2 whitespace-nowrap no-underline"
           >
             <Download className="w-5 h-5" />
             Resume
-          </motion.a>
+          </a>
 
-          <motion.a
+          <a
             href="https://github.com/vrajsutariya24"
             target="_blank"
             rel="noopener noreferrer"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
             aria-label="Visit GitHub profile"
-            className="btn-secondary inline-flex items-center justify-center gap-2 whitespace-nowrap"
+            className="btn-secondary inline-flex items-center justify-center gap-2 whitespace-nowrap no-underline"
           >
             <Github className="w-5 h-5" />
             GitHub
-          </motion.a>
+          </a>
         </motion.div>
 
         {/* Form and Info Cards */}
