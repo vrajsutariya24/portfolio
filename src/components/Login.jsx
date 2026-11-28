@@ -10,7 +10,6 @@ import { authenticate } from '../api'
  * Manages its own state and redirects after successful auth
  */
 
-const API_BASE = 'http://localhost:3000'
 function ErrorMessage({ error, onDismiss }) {
   return (
     <motion.div

@@ -17,7 +17,6 @@ import { apiCall, logout } from '../api'
  * - Enhanced error states
  */
 
-const API_BASE = 'http://localhost:3000'
 function Notification({ message, type, onClose }) {
   useEffect(() => {
     const timer = setTimeout(onClose, 3000)
